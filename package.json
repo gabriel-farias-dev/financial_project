@@ -1,0 +1,28 @@
+{
+  "name": "financial_project_api",
+  "version": "1.0.0",
+  "description": "Fazer um app de ponta a ponta para planejamento Financeiro",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabriel-farias-dev/financial_project.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/gabriel-farias-dev/financial_project/issues"
+  },
+  "homepage": "https://github.com/gabriel-farias-dev/financial_project#readme",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "nodemon": "^3.1.14",
+    "pg": "^8.23.1"
+  }
+}
