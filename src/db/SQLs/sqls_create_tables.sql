@@ -79,3 +79,5 @@ CREATE TABLE PROD.DIM_EVENTOS (
     CRIADO_EM TIMESTAMP DEFAULT NOW(),
     ATUALIZADO_EM TIMESTAMP DEFAULT NOW()
 )
+
+alter table prod.dim_pessoas add ativo boolean default TRUE;
