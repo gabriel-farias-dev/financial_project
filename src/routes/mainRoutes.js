@@ -7,7 +7,11 @@ const {
   editPessoas,
   deletePessoas,
 } = require("../controllers/pessoasController");
-const { getItens, createItens } = require("../controllers/itensController");
+const {
+  getItens,
+  createItens,
+  editItens,
+} = require("../controllers/itensController");
 const autenticar = require("../midllewares/auth");
 
 router.get("/categorias", autenticar, getCategorias);
@@ -21,5 +25,6 @@ router.delete("/pessoas/:id", autenticar, deletePessoas);
 //itens
 router.get("/itens", autenticar, getItens);
 router.post("/itens", autenticar, createItens);
+router.patch("/itens/:id", autenticar, editItens);
 
 module.exports = router;

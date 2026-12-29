@@ -25,7 +25,7 @@ const createPessoas = async (req, res) => {
   try {
     const db_res = await db.query(
       "insert into prod.dim_pessoas (usuario_id, nome) values ($1, $2)",
-      [id_search, nome, ativo],
+      [id_search, nome],
     );
     return res
       .status(201)
@@ -42,7 +42,7 @@ const editPessoas = async (req, res) => {
   const { nome, ativo } = req.body;
   try {
     const db_resut = await db.query(
-      "update prod.dim_pessoas set nome = coaslece($1,nome), ativo = coaslece($1,ativo) where usuario_id = $3 and id = $4 RETURNING *; ",
+      "update prod.dim_pessoas set nome = coalesce($1,nome), ativo = coalesce($2,ativo) where usuario_id = $3 and id = $4 RETURNING *; ",
       [nome, ativo, id_search, id_pessoa],
     );
 
@@ -68,7 +68,7 @@ const deletePessoas = async (req, res) => {
 
     if (db_resut.rowCount === 0) {
       return res
-        .status(201)
+        .status(404)
         .json({ SucessWithWarning: "Nenhuma linha modificada" });
     }
 

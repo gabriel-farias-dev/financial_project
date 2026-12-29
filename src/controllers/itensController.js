@@ -3,14 +3,12 @@ const db = require("../db/db");
 const getItens = async (req, res) => {
   const id_search = req.usuario;
   const params = req.query;
-  const ativo = req.query.ativo;
-  const categoria_id = req.query.categoria_id;
 
   const filtros = { ativo: "ativo", categoria_id: "categoria_id" };
   const condicoes = ["usuario_id = $1"];
   const db_params = [id_search];
 
-  for (let param in params) {
+  for (let param in filtros) {
     db_params.push(params[param]);
     condicoes.push(`${filtros[param]} = $${db_params.length}`);
   }
@@ -59,19 +57,45 @@ const createItens = async (req, res) => {
 
 const editItens = async (req, res) => {
   const id_search = req.usuario;
-  const id_pessoa = req.params.id;
-  const { nome, ativo } = req.body;
+  const id_itens = req.params.id;
+  const { categoria_id, pessoa, nome_item, valor_padrao, ativo } = req.body;
+
+  //verificando se a nova pessoa que esta vindo é do mesmo usuario
   try {
-    const db_resut = await db.query(
-      "update prod.dim_Itens set nome = $1, ativo = $2 where usuario_id = $3 and id = $4 RETURNING *; ",
-      [nome, ativo, id_search, id_pessoa],
+    const check_pessoa = await db.query(
+      "select * from prod.dim_pessoas where usuario_id = $1 and id = $2",
+      [id_search, pessoa],
     );
 
-    if (db_resut.rowCount === 0) {
-      return res.status(201).json("Nenhuma linha modificada");
+    if (check_pessoa.rowCount === 0) {
+      return res.status(404).json({ error: "Pessoa nao achada" });
+    }
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ error: "Erro na comunicacação com o banco" });
+  }
+
+  try {
+    const db_result = await db.query(
+      "update prod.dim_Itens set categoria_id = $1, pessoa = $2, nome_item=$3, valor_padrao=$4, ativo=$5 where usuario_id = $6 and id = $7 RETURNING *; ",
+      [
+        categoria_id,
+        pessoa,
+        nome_item,
+        valor_padrao,
+        ativo,
+        id_search,
+        id_itens,
+      ],
+    );
+
+    if (db_result.rowCount === 0) {
+      return res.status(404).json("Nenhuma linha modificada");
     }
 
-    return res.status(200).json({ sucess: "Modificacao feita com sucesso" });
+    return res
+      .status(200)
+      .json({ sucess: "Modificacao feita com sucesso", dados: db_result.rows });
   } catch (err) {
     console.log(err);
     return res.status(500).json({ err: "Não foi possivel modificar no banco" });
@@ -79,25 +103,7 @@ const editItens = async (req, res) => {
 };
 
 const deleteItens = async (req, res) => {
-  const id_search = req.usuario;
-  const id_pessoa = req.params.id;
-  try {
-    const db_resut = await db.query(
-      "update prod.dim_Itens set ativo = $1 where usuario_id = $2 and id = $3 RETURNING *; ",
-      ["false", id_search, id_pessoa],
-    );
-
-    if (db_resut.rowCount === 0) {
-      return res
-        .status(201)
-        .json({ SucessWithWarning: "Nenhuma linha modificada" });
-    }
-
-    return res.status(200).json({ sucess: "Desativacao feita com sucesso" });
-  } catch (err) {
-    console.log(err);
-    return res.status(500).json({ err: "Não foi possivel desativar no banco" });
-  }
+  // pra deletar um item, precisa deletar o lancamento desse item
 };
 
 module.exports = { getItens, createItens, editItens, deleteItens };
