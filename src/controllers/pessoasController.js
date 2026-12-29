@@ -21,13 +21,15 @@ const getPessoas = async (req, res) => {
 
 const createPessoas = async (req, res) => {
   const id_search = req.usuario;
-  const { nome, ativo } = req.body;
+  const { nome } = req.body;
   try {
-    await db.query(
-      "insert into prod.dim_pessoas (usuario_id, nome, ativo) values ($1, $2, $3)",
+    const db_res = await db.query(
+      "insert into prod.dim_pessoas (usuario_id, nome) values ($1, $2)",
       [id_search, nome, ativo],
     );
-    return res.status(200).json({ sucess: "Inserido uma nova pessoa" });
+    return res
+      .status(201)
+      .json({ sucess: "Inserido uma nova pessoa", linha: db_res.rows });
   } catch (err) {
     console.log(err);
     return res.status(500).json({ err: "Não foi possivel subir no banco" });
@@ -40,12 +42,12 @@ const editPessoas = async (req, res) => {
   const { nome, ativo } = req.body;
   try {
     const db_resut = await db.query(
-      "update prod.dim_pessoas set nome = $1, ativo = $2 where usuario_id = $3 and id = $4 RETURNING *; ",
+      "update prod.dim_pessoas set nome = coaslece($1,nome), ativo = coaslece($1,ativo) where usuario_id = $3 and id = $4 RETURNING *; ",
       [nome, ativo, id_search, id_pessoa],
     );
 
     if (db_resut.rowCount === 0) {
-      return res.status(201).json("Nenhuma linha modificada");
+      return res.status(404).json("Nenhuma linha modificada");
     }
 
     return res.status(200).json({ sucess: "Modificacao feita com sucesso" });

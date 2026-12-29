@@ -2,42 +2,49 @@ const db = require("../db/db");
 
 const getItens = async (req, res) => {
   const id_search = req.usuario;
+  const params = req.query;
   const ativo = req.query.ativo;
   const categoria_id = req.query.categoria_id;
 
-  if (ativo && categoria_id) {
-    const { rows } = await db.query(
-      "select * from prod.dim_Itens where usuario_id = $1 and ativo = $2 and categoria_id = $3",
-      [id_search, ativo, categoria_id],
-    );
-    return res.status(200).json(rows);
-  }
-  if (ativo) {
-    const { rows } = await db.query(
-      "select * from prod.dim_Itens where usuario_id = $1 and ativo = $2",
-      [id_search, ativo],
-    );
-    return res.status(200).json(rows);
-  }
+  const filtros = { ativo: "ativo", categoria_id: "categoria_id" };
+  const condicoes = ["usuario_id = $1"];
+  const db_params = [id_search];
 
-  if (categoria_id) {
-    const { rows } = await db.query(
-      "select * from prod.dim_Itens where usuario_id = $1 and categoria_id = $2",
-      [id_search, categoria_id],
-    );
-    return res.status(200).json(rows);
+  for (let param in params) {
+    db_params.push(params[param]);
+    condicoes.push(`${filtros[param]} = $${db_params.length}`);
   }
+  const sql_final = "where " + condicoes.join(" and ");
 
-  const { rows } = await db.query(
-    "select * from prod.dim_Itens where usuario_id = $1",
-    [id_search],
-  );
-  return res.status(200).json(rows);
+  try {
+    const { rows } = await db.query(
+      "select * from prod.dim_itens " + sql_final,
+      db_params,
+    );
+
+    return res.status(200).json(rows);
+  } catch (err) {
+    return res.status(500).json("Não foi possivel conectar ao banco");
+  }
 };
 
 const createItens = async (req, res) => {
   const id_search = req.usuario;
   const { categoria_id, pessoa, nome_item, valor_padrao, ativo } = req.body;
+
+  //olhando pra entender se a pessoa existe e é do usuario
+  try {
+    const db_res = await db.query(
+      "select * from prod.dim_pessoas where usuario_id = $1 and id=$2 and ativo=true ",
+      [id_search, pessoa],
+    );
+    if (db_res.rowCount === 0) {
+      return res.status(422).json("Pessoa não existe");
+    }
+  } catch (err) {
+    return res.status(500).json({ err: "Não foi consultar a pessoa" });
+  }
+
   try {
     await db.query(
       "insert into prod.dim_Itens (usuario_id, categoria_id, pessoa, nome_item, valor_padrao, ativo) values ($1, $2, $3, $4, $5, $6)",
